@@ -20,7 +20,8 @@ class ProviderErrorDetail private constructor(
     val provider: Provider,
     val httpStatus: Int,
     val vendorType: String?,
-    val vendorCode: String?
+    val vendorCode: String?,
+    val vendorMessage: String?
 ) {
 
     val message: String = buildString {
@@ -100,12 +101,40 @@ class ProviderErrorDetail private constructor(
                 forbiddenValues = forbiddenValues
             )
 
+            val vendorMessage = firstSafeMessage(
+                candidates = listOf(error?.get("message"), root?.get("message")),
+                forbiddenFragments = forbiddenFragments,
+                forbiddenValues = forbiddenValues
+            )
+
             return ProviderErrorDetail(
                 provider = provider,
                 httpStatus = httpStatus,
                 vendorType = vendorType,
-                vendorCode = vendorCode
+                vendorCode = vendorCode,
+                vendorMessage = vendorMessage
             )
+        }
+
+        // The provider's human-readable error text, kept short and stripped of
+        // any known secret so it can be shown to the user. This is what explains
+        // *why* a 400/413 happened (e.g. "max_tokens too large", "image too big").
+        private fun firstSafeMessage(
+            candidates: List<com.google.gson.JsonElement?>,
+            forbiddenFragments: Set<String>,
+            forbiddenValues: Set<String>
+        ): String? = candidates.firstNotNullOfOrNull { candidate ->
+            if (candidate == null || !candidate.isJsonPrimitive || !candidate.asJsonPrimitive.isString) {
+                return@firstNotNullOfOrNull null
+            }
+            var text = candidate.asString.filter { it.code in 0x20..0x7e }.trim()
+            if (text.isEmpty()) return@firstNotNullOfOrNull null
+            (forbiddenFragments + forbiddenValues).forEach { secret ->
+                if (secret.length >= 4 && text.contains(secret)) {
+                    text = text.replace(secret, "[redacted]")
+                }
+            }
+            text.trim().take(240).ifBlank { null }
         }
 
         private fun parseBody(rawBody: String?): JsonObject? {

@@ -634,10 +634,32 @@ class OpenDroidAccessibilityService : AccessibilityService() {
                                     return
                                 }
 
+                                // Downscale before encoding: a full-resolution
+                                // screenshot base64 is huge and overflows provider
+                                // request-size limits (e.g. Groq free tier -> HTTP 413).
+                                // Capping the longest side keeps the screen legible to
+                                // the model while shrinking the payload by ~10x.
+                                val maxDim = 1024
+                                val srcW = softwareBitmap.width
+                                val srcH = softwareBitmap.height
+                                val largest = maxOf(srcW, srcH)
+                                val scaledBitmap = if (largest > maxDim) {
+                                    val ratio = maxDim.toFloat() / largest.toFloat()
+                                    Bitmap.createScaledBitmap(
+                                        softwareBitmap,
+                                        (srcW * ratio).toInt().coerceAtLeast(1),
+                                        (srcH * ratio).toInt().coerceAtLeast(1),
+                                        true
+                                    )
+                                } else {
+                                    softwareBitmap
+                                }
+
                                 val outputStream = ByteArrayOutputStream()
-                                softwareBitmap.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+                                scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 50, outputStream)
                                 val byteArray = outputStream.toByteArray()
                                 val base64String = Base64.encodeToString(byteArray, Base64.NO_WRAP)
+                                if (scaledBitmap !== softwareBitmap) scaledBitmap.recycle()
                                 softwareBitmap.recycle()
                                 continuation.resume(base64String)
                             } catch (e: Exception) {

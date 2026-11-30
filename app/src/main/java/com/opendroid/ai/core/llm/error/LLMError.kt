@@ -35,18 +35,21 @@ sealed class LLMError(val code: String) {
  */
 class RedactedDetail private constructor(
     val vendorType: String?,
-    val vendorCode: String?
+    val vendorCode: String?,
+    val vendorMessage: String?
 ) {
     override fun toString(): String = buildList {
         vendorType?.let { add("type=$it") }
         vendorCode?.let { add("code=$it") }
+        vendorMessage?.let { add("message=$it") }
     }.joinToString()
 
     companion object {
         internal fun fromProviderDetail(detail: ProviderErrorDetail): RedactedDetail =
             RedactedDetail(
                 vendorType = detail.vendorType,
-                vendorCode = detail.vendorCode
+                vendorCode = detail.vendorCode,
+                vendorMessage = detail.vendorMessage
             )
     }
 }
