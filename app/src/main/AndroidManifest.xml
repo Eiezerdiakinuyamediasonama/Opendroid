@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Restricted OpenDroid 2 test: keep only permissions used by the foreground assistant. -->
+    <!-- Explicitly remove the permission contributed by the Shizuku dependency. -->
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" tools:node="remove" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
