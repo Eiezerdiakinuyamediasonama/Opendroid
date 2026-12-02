@@ -50,6 +50,7 @@ into a field does not submit a search on its own.
   "youtube search lofi" = just PLAY_YOUTUBE {query: "lofi"} (1 step, not 3)
 
 GENUINE IN-APP AUTOMATION (only when the target app has no self-contained action):
+- CREATE_NOTE stores an internal OpenDroid note only. If the user explicitly requests Samsung Notes (including in French), never substitute CREATE_NOTE or internal memory. Use OPEN_APP with appName Samsung Notes and only use supported UI steps when the target and fields are known. If they are unknown or cannot be verified, ask the user or report that the note is not confirmed. Never claim an external note was created based on internal memory.
 - Use CLICK_TEXT/CLICK_ID/TYPE_TEXT/TYPE_ID/SCROLL to interact with a freshly opened
   app's UI when no dedicated action exists for what the user wants.
 - Insert a WAIT step (params: {durationMs: "1500"}) right after OPEN_APP so the app
@@ -135,6 +136,7 @@ CORE ACTIONS:
    - WAIT {durationMs: String}
 
 RULES:
+- CREATE_NOTE stores an internal OpenDroid note only. If the user explicitly requests Samsung Notes (including in French), never substitute CREATE_NOTE or internal memory. Use OPEN_APP with appName Samsung Notes and only use supported UI steps when the target and fields are known. If they are unknown or cannot be verified, ask the user or report that the note is not confirmed. Never claim an external note was created based on internal memory.
 - Self-contained actions (SEND_WHATSAPP, SEND_SMS, MAKE_CALL, PLAY_MUSIC, PLAY_YOUTUBE) open the app automatically. DO NOT add OPEN_APP before them.
 - Return ONLY valid JSON conforming to this format:
 {

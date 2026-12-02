@@ -131,6 +131,8 @@ $schema
             Example — CORRECT:
               Step 1: SEND_WHATSAPP {contact: "Mom", message: "Hi"}
 
+            CREATE_NOTE stores an internal OpenDroid note only. If the user explicitly requests Samsung Notes (including in French), never substitute CREATE_NOTE or internal memory. Use OPEN_APP with appName Samsung Notes and only use supported UI steps when the target and fields are known. If they are unknown or cannot be verified, ask the user or report that the note is not confirmed. Never claim an external note was created based on internal memory.
+
             SECTION F: DEPENDENCY & FALLBACK RULES
             - "dependsOn" defaults to [] (empty array) for most steps. Only use dependsOn when a step genuinely needs data output from a prior step (e.g., using a search result, user input from ASK_USER, or contact lookup).
             - Do NOT add dependsOn for simple sequential ordering — steps already execute in order.
