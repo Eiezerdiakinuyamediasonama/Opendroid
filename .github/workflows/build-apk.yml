@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -35,10 +35,23 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Upload debug APK
+      - name: Upload debug APK (artifact)
         uses: actions/upload-artifact@v4
         with:
           name: opendroid-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Publish the APK as a Release asset so it has a stable, direct download
+      # link (no zip, no login) that installs straight from a phone browser:
+      # https://github.com/<owner>/<repo>/releases/latest/download/app-debug.apk
+      - name: Publish APK to "latest" release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest OpenDroid build
+          body: "Automatically built debug APK from the newest code. Download app-debug.apk below."
+          files: app/build/outputs/apk/debug/*.apk
+          fail_on_unmatched_files: true
